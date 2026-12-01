@@ -1,6 +1,8 @@
 {{--
     Halaman Mekanik (HP-first). Semua data dari WorkOrderSaya.php yang sudah
     dibatasi ke Work Order milik mekanik yang login.
+    Di HP semuanya satu kolom; di laptop daftar memakai lebar penuh (grid kartu)
+    dan detail dibagi dua kolom supaya tidak terlihat kosong.
 --}}
 @php
     $mechanic = $this->getMechanic();
@@ -10,7 +12,10 @@
 @endphp
 
 <x-filament-panels::page>
-    <div class="mx-auto w-full max-w-2xl space-y-4">
+    <div @class([
+        'mx-auto w-full space-y-4',
+        'max-w-2xl' => ! $mechanic || ($this->wo && ! $selected),
+    ])>
 
         @if (! $mechanic)
             {{-- Akun mekanik belum terhubung ke data mekanik --}}
@@ -38,7 +43,8 @@
                 Kembali ke daftar
             </button>
 
-            <section class="bk-card space-y-4 p-4 sm:p-5">
+            <div class="grid gap-4 lg:grid-cols-5 lg:items-start">
+            <section class="bk-card space-y-4 p-4 sm:p-5 lg:col-span-3">
                 <div class="flex items-start justify-between gap-3">
                     <div class="min-w-0">
                         <p class="text-xs text-gray-500">{{ $selected->number }} · {{ $fmt::tanggalJam($selected->created_at) }}</p>
@@ -68,6 +74,7 @@
                 @endif
             </section>
 
+            <div class="space-y-4 lg:col-span-2">
             {{-- Sparepart terpakai --}}
             <section class="bk-card space-y-3 p-4 sm:p-5">
                 <div class="flex items-center justify-between">
@@ -115,6 +122,8 @@
                     </p>
                 @endif
             </div>
+            </div>
+            </div>
 
         @else
             {{-- ===================== DAFTAR ===================== --}}
@@ -133,6 +142,7 @@
 
             <h2 class="text-base font-bold text-gray-950">Sedang dipegang</h2>
 
+            <div class="grid gap-4 md:grid-cols-2">
             @forelse ($active as $order)
                 <button type="button" wire:click="open({{ $order->id }})"
                         class="bk-card block w-full space-y-2 p-4 text-left transition hover:ring-primary-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
@@ -153,15 +163,17 @@
                     </div>
                 </button>
             @empty
-                <div class="bk-card flex flex-col items-center gap-2 p-6 text-center">
+                <div class="bk-card flex flex-col items-center gap-2 p-6 text-center md:col-span-2">
                     <x-filament::icon icon="heroicon-o-check-badge" class="h-8 w-8 text-green-600" />
                     <p class="text-sm font-semibold text-gray-950">Tidak ada Work Order aktif</p>
                     <p class="text-sm text-gray-500">Work Order baru dari Admin akan muncul di sini.</p>
                 </div>
             @endforelse
+            </div>
 
             <h2 class="pt-2 text-base font-bold text-gray-950">Riwayat terakhir</h2>
 
+            <div class="grid gap-3 md:grid-cols-2">
             @forelse ($history as $order)
                 <div class="bk-card flex items-center justify-between gap-3 px-4 py-3">
                     <div class="min-w-0">
@@ -173,8 +185,9 @@
                     <x-filament::badge :color="$order->status->getColor()">{{ $order->status->getLabel() }}</x-filament::badge>
                 </div>
             @empty
-                <p class="text-sm text-gray-500">Belum ada Work Order yang selesai.</p>
+                <p class="text-sm text-gray-500 md:col-span-2">Belum ada Work Order yang selesai.</p>
             @endforelse
+            </div>
         @endif
     </div>
 </x-filament-panels::page>

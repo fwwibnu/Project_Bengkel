@@ -72,6 +72,17 @@ class WorkOrder extends Model
         return $this->hasOne(Payment::class);
     }
 
+    public function gatewayCharges(): HasMany
+    {
+        return $this->hasMany(GatewayCharge::class);
+    }
+
+    /** Tagihan non-tunai (Midtrans) yang masih menunggu dibayar. */
+    public function pendingCharge(): HasOne
+    {
+        return $this->hasOne(GatewayCharge::class)->where('status', 'pending')->latestOfMany();
+    }
+
     public function scopeStatus(Builder $query, WorkOrderStatus ...$statuses): Builder
     {
         return $query->whereIn('status', $statuses);

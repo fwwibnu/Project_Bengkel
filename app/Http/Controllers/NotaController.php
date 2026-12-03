@@ -13,7 +13,7 @@ class NotaController extends Controller
     {
         Gate::authorize('view', $payment);
 
-        $payment->load(['workOrder.items.sparepart', 'workOrder.vehicle', 'workOrder.customer', 'workOrder.mechanic', 'cashier']);
+        $payment->load(['workOrder.items.sparepart', 'workOrder.vehicle', 'workOrder.customer', 'workOrder.mechanic', 'cashier', 'gatewayCharge']);
 
         return view('print.nota', [
             'payment' => $payment,

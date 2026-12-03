@@ -84,7 +84,7 @@
                 <span class="font-bold">TOTAL</span>
                 <span class="text-xl font-bold">{{ $fmt::rupiah($payment->grand_total) }}</span>
             </div>
-            <div class="flex justify-between"><span class="text-stone-500">Metode</span><span class="font-semibold">{{ $payment->method->getLabel() }}</span></div>
+            <div class="flex justify-between"><span class="text-stone-500">Metode</span><span class="font-semibold">{{ $payment->methodLabel() }}</span></div>
         </section>
 
         <footer class="mt-8 flex items-end justify-between gap-4 border-t border-dashed border-stone-400 pt-4 text-xs text-stone-600">

@@ -40,7 +40,7 @@ class ReportTest extends TestCase
     public function test_ringkasan_pendapatan_dan_tren_6_bulan(): void
     {
         [$order] = $this->finishedOrder($this->sparepart(stock: 5, price: 20_000), 1);
-        app(PaymentService::class)->pay($order, 80_000, 'non_tunai', $this->kasir());
+        app(PaymentService::class)->pay($order, 80_000, 'tunai', $this->kasir());
 
         $report = app(ReportService::class);
         $summary = $report->revenueSummary(now()->startOfMonth(), now());

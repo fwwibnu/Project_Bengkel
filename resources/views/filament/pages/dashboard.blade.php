@@ -5,7 +5,7 @@
 --}}
 <x-filament-panels::page>
     <div class="flex flex-col gap-6">
- 
+
         {{-- ================= Pendapatan bulan ini + grafik 6 bulan ================= --}}
         <section class="bk-card bk-rise flex flex-wrap items-end gap-8 p-6 sm:p-8" style="animation-delay: 60ms">
             <div class="min-w-0 flex-[1_1_300px]">
@@ -13,7 +13,7 @@
                 <p class="mt-2 text-[clamp(2.5rem,5.5vw,4.25rem)] font-extrabold leading-none tracking-[-0.045em] tabular-nums text-gray-950">
                     <x-bk-count :value="$month['total']" prefix="Rp " />
                 </p>
- 
+
                 <div class="mt-6 flex flex-wrap gap-x-8 gap-y-4">
                     <div>
                         <p class="bk-muted text-[13px]">Transaksi</p>
@@ -29,13 +29,13 @@
                     </div>
                 </div>
             </div>
- 
+
             <div class="min-w-0 flex-[1_1_340px]">
                 <div class="mb-3 flex items-baseline justify-between gap-3">
                     <p class="bk-muted text-[13px] font-semibold">Pendapatan 6 bulan terakhir</p>
                     <p class="bk-muted hidden text-xs sm:block">sorot batang untuk detail</p>
                 </div>
- 
+
                 {{-- min-w-0 + keterangan "absolute": lebar kolom tidak ikut melebar karena teks keterangan --}}
                 <div class="flex h-44 items-end gap-3 pt-7" role="img" aria-label="Grafik pendapatan 6 bulan terakhir">
                     @foreach ($bars as $bar)
@@ -53,19 +53,23 @@
                 </div>
             </div>
         </section>
- 
+
         {{-- ================= 4 kartu ringkas ================= --}}
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <div class="bk-card bk-lift bk-rise p-6" style="animation-delay: 160ms">
+            @php $u = $cardUrls['stok'] ?? null; @endphp
+            <{{ $u ? 'a' : 'div' }} @if ($u) href="{{ $u }}" wire:navigate @endif
+                class="bk-card bk-lift bk-rise block p-6 outline-none focus-visible:ring-2 focus-visible:ring-primary-600/40" style="animation-delay: 160ms">
                 <p class="bk-muted text-[13px] font-semibold">Total stok</p>
                 <p class="mt-2.5 text-4xl font-extrabold tracking-[-0.04em] tabular-nums text-gray-950">
                     <x-bk-count :value="$stats['units']" />
                     <span class="bk-muted text-base font-semibold tracking-normal">unit</span>
                 </p>
                 <p class="bk-muted mt-1.5 text-[13px]">dari {{ $stats['types'] }} jenis sparepart</p>
-            </div>
- 
-            <div class="bk-card bk-lift bk-rise p-6" style="animation-delay: 230ms">
+            </{{ $u ? 'a' : 'div' }}>
+
+            @php $u = $cardUrls['menipis'] ?? null; @endphp
+            <{{ $u ? 'a' : 'div' }} @if ($u) href="{{ $u }}" wire:navigate @endif
+                class="bk-card bk-lift bk-rise block p-6 outline-none focus-visible:ring-2 focus-visible:ring-primary-600/40" style="animation-delay: 230ms">
                 <p class="bk-muted text-[13px] font-semibold">Stok menipis</p>
                 <p class="mt-2.5 text-4xl font-extrabold tracking-[-0.04em] {{ $stats['low'] > 0 ? 'text-primary-600' : 'text-gray-950' }}">
                     {{ $stats['low'] }}
@@ -74,24 +78,28 @@
                 <p class="bk-muted mt-1.5 text-[13px]">
                     {{ $stats['out'] > 0 ? $stats['out'].' di antaranya habis' : 'di bawah batas minimal' }}
                 </p>
-            </div>
- 
-            <div class="bk-card bk-lift bk-rise p-6" style="animation-delay: 300ms">
+            </{{ $u ? 'a' : 'div' }}>
+
+            @php $u = $cardUrls['aktif'] ?? null; @endphp
+            <{{ $u ? 'a' : 'div' }} @if ($u) href="{{ $u }}" wire:navigate @endif
+                class="bk-card bk-lift bk-rise block p-6 outline-none focus-visible:ring-2 focus-visible:ring-primary-600/40" style="animation-delay: 300ms">
                 <p class="bk-muted text-[13px] font-semibold">Work Order aktif</p>
                 <p class="mt-2.5 text-4xl font-extrabold tracking-[-0.04em] text-gray-950">{{ $counts['baru'] + $counts['dikerjakan'] }}</p>
                 <p class="bk-muted mt-1.5 text-[13px]">{{ $counts['dikerjakan'] }} dikerjakan · {{ $counts['baru'] }} baru</p>
-            </div>
- 
-            <div class="bk-card bk-lift bk-rise p-6" style="animation-delay: 370ms">
+            </{{ $u ? 'a' : 'div' }}>
+
+            @php $u = $cardUrls['bayar'] ?? null; @endphp
+            <{{ $u ? 'a' : 'div' }} @if ($u) href="{{ $u }}" wire:navigate @endif
+                class="bk-card bk-lift bk-rise block p-6 outline-none focus-visible:ring-2 focus-visible:ring-primary-600/40" style="animation-delay: 370ms">
                 <p class="bk-muted text-[13px] font-semibold">Menunggu bayar</p>
                 <p class="mt-2.5 text-4xl font-extrabold tracking-[-0.04em] text-gray-950">{{ $counts['selesai'] }}</p>
                 <p class="bk-muted mt-1.5 text-[13px]">sudah selesai diservis</p>
-            </div>
+            </{{ $u ? 'a' : 'div' }}>
         </div>
- 
+
         {{-- ================= Mekanik + stok menipis ================= --}}
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
- 
+
             <section class="bk-card bk-lift bk-rise p-6 sm:p-7" style="animation-delay: 450ms">
                 <div class="flex items-baseline justify-between gap-3">
                     <h2 class="text-xl font-bold tracking-tight text-gray-950">Mekanik hari ini</h2>
@@ -99,7 +107,7 @@
                         <a href="{{ $mechanicUrl }}" wire:navigate class="text-sm font-semibold text-primary-600 hover:text-primary-700">Lihat semua</a>
                     @endif
                 </div>
- 
+
                 <div class="mt-3 flex flex-col">
                     @forelse ($mechanics as $m)
                         @php
@@ -122,7 +130,7 @@
                     @endforelse
                 </div>
             </section>
- 
+
             <section class="bk-card bk-lift bk-rise p-6 sm:p-7" style="animation-delay: 520ms">
                 <div class="flex items-baseline justify-between gap-3">
                     <h2 class="text-xl font-bold tracking-tight text-gray-950">Perlu dibeli lagi</h2>
@@ -130,7 +138,7 @@
                         <a href="{{ $sparepartUrl }}" wire:navigate class="text-sm font-semibold text-primary-600 hover:text-primary-700">Buka sparepart</a>
                     @endif
                 </div>
- 
+
                 <div class="mt-5 flex flex-col gap-5">
                     @forelse ($lowStock as $i => $part)
                         @php
@@ -164,4 +172,3 @@
         </div>
     </div>
 </x-filament-panels::page>
- 

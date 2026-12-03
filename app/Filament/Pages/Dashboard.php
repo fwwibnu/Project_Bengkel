@@ -132,6 +132,13 @@ class Dashboard extends BaseDashboard
             'lowStock' => Sparepart::query()->lowStock()->orderBy('stock')->orderBy('name')->limit(5)->get(),
             'sparepartUrl' => $isAdmin ? SparepartResource::getUrl('index') : null,
             'mechanicUrl' => $isAdmin ? MechanicResource::getUrl('index') : null,
+            // Kartu ringkas bisa diklik hanya untuk Admin (Pemilik tidak punya akses ke halaman ini)
+            'cardUrls' => $isAdmin ? [
+                'stok' => SparepartResource::getUrl('index'),
+                'menipis' => SparepartResource::getUrl('index', ['activeTab' => 'perlu']),
+                'aktif' => WorkOrderResource::getUrl('index'),
+                'bayar' => WorkOrderResource::getUrl('index', ['activeTab' => 'selesai']),
+            ] : [],
         ];
     }
 

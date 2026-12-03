@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Filament\Pages\Auth\Login;
 use App\Filament\Pages\Dashboard;
+use App\Filament\Resources\WorkOrderResource;
+use App\Filament\Resources\SparepartResource;
 use App\Filament\Pages\Pembayaran;
 use App\Filament\Pages\WorkOrderSaya;
 use App\Models\User;
@@ -113,6 +115,25 @@ class AuthAndAccessTest extends TestCase
         foreach (['/app/work-orders', '/app/work-orders/create', '/app/pelanggan/create', '/app/sparepart', '/app/sparepart/create', '/app/mekanik', '/app/akun-pengguna', '/app/pembayaran', '/app/riwayat-transaksi', '/app/work-order-saya'] as $url) {
             $this->get($url)->assertForbidden();
         }
+    }
+
+    public function test_kartu_dashboard_bisa_diklik_hanya_untuk_admin(): void
+    {
+        $menipis = SparepartResource::getUrl('index', ['activeTab' => 'perlu']);
+        $menungguBayar = WorkOrderResource::getUrl('index', ['activeTab' => 'selesai']);
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->get(Dashboard::getUrl())
+            ->assertOk()
+            ->assertSee($menipis, false)
+            ->assertSee($menungguBayar, false);
+
+        // Pemilik tidak punya akses ke Sparepart & Work Order, jadi kartunya bukan tautan
+        $this->actingAs(User::factory()->pemilik()->create())
+            ->get(Dashboard::getUrl())
+            ->assertOk()
+            ->assertDontSee($menipis, false)
+            ->assertDontSee($menungguBayar, false);
     }
 
     public function test_halaman_cetak_dilindungi(): void

@@ -52,9 +52,9 @@ Password semua akun: `password`. Login bisa pakai username atau email.
 | Admin | `admin` | admin@bengkel.test | Dashboard |
 | Pemilik Bengkel | `pemilik` | pemilik@bengkel.test | Dashboard |
 | Kasir | `kasir` | kasir@bengkel.test | Pembayaran |
-| Mekanik (sedang mengerjakan WO) | `budi` | mekanik2@bengkel.test | Work Order Saya |
+| Mekanik (sedang mengerjakan WO) | `khoiril` | mekanik2@bengkel.test | Work Order Saya |
 | Mekanik (WO baru) | `rudi` | mekanik3@bengkel.test | Work Order Saya |
-| Mekanik (tersedia) | `andi` | mekanik1@bengkel.test | Work Order Saya |
+| Mekanik (tersedia) | `bayu` | mekanik1@bengkel.test | Work Order Saya |
 | Mekanik (libur) | `joko` | mekanik4@bengkel.test | Work Order Saya |
 
 ## Struktur folder penting

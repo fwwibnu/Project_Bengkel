@@ -136,6 +136,18 @@ class AuthAndAccessTest extends TestCase
             ->assertDontSee($menungguBayar, false);
     }
 
+    public function test_sapaan_dashboard_memakai_nama_panggilan(): void
+    {
+        $this->actingAs(User::factory()->admin()->create(['name' => 'Muhamad Ibnul Fida', 'nickname' => 'Ibnu']))
+            ->get(Dashboard::getUrl())
+            ->assertSee(', Ibnu.', false);
+
+        // Tanpa nama panggilan → kata pertama nama lengkap
+        $this->actingAs(User::factory()->pemilik()->create(['name' => 'Hadi Kusuma', 'nickname' => null]))
+            ->get(Dashboard::getUrl())
+            ->assertSee(', Hadi.', false);
+    }
+
     public function test_halaman_cetak_dilindungi(): void
     {
         $this->get('/laporan/cetak')->assertRedirect(route('filament.app.auth.login'));

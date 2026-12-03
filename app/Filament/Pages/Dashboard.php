@@ -61,7 +61,7 @@ class Dashboard extends BaseDashboard
             default => 'malam',
         };
 
-        $nama = Str::of(auth()->user()?->name ?? '')->trim()->before(' ')->toString();
+        $nama = auth()->user()?->greetingName() ?? '';
 
         return 'Selamat '.$waktu.($nama !== '' ? ', '.$nama : '').'.';
     }

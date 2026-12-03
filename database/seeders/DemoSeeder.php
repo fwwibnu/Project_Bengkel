@@ -2,11 +2,14 @@
 
 namespace Database\Seeders;
 
+use App\Enums\GatewayChannel;
+use App\Enums\GatewayStatus;
 use App\Enums\MechanicStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\VehicleType;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Customer;
+use App\Models\GatewayCharge;
 use App\Models\Mechanic;
 use App\Models\Sparepart;
 use App\Models\User;
@@ -18,6 +21,7 @@ use App\Services\StockService;
 use App\Services\WorkOrderService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 /**
  * Data demo bengkel 6 bulan terakhir.
@@ -27,7 +31,7 @@ use Illuminate\Support\Carbon;
  * stok, riwayat servis, pembayaran, dashboard, dan laporan saling konsisten.
  *
  * Keadaan akhir (untuk demo):
- * - Andi  : Tersedia        - Budi : Sibuk (WO Sedang Dikerjakan)
+ * - Bayu  : Tersedia        - Khoiril : Sibuk (WO Sedang Dikerjakan)
  * - Rudi  : Sibuk (WO Baru) - Joko : Libur
  * - 2 WO Selesai menunggu pembayaran Kasir
  * - 4 sparepart menipis/habis (Oli mesin, Busi, Filter udara, Kampas rem depan)
@@ -93,8 +97,8 @@ class DemoSeeder extends Seeder
     protected function seedMechanics(): void
     {
         $data = [
-            'andi' => ['Andi Pratama', '0812-1111-2222', 'Kelistrikan, injeksi'],
-            'budi' => ['Budi Santoso', '0813-3333-4444', 'Mesin, servis rutin'],
+            'bayu' => ['Bayu Sardo Situmorang', '0812-1111-2222', 'Kelistrikan, injeksi'],
+            'khoiril' => ['Khoiril Chandra Kurniawan', '0813-3333-4444', 'Mesin, servis rutin'],
             'rudi' => ['Rudi Hartono', '0857-5555-6666', 'AC, kaki-kaki mobil'],
             'joko' => ['Joko Susilo', '0821-7777-8888', 'Body, rem'],
         ];
@@ -240,7 +244,7 @@ class DemoSeeder extends Seeder
     protected function fullService(int $i, Carbon $at, bool $pay, ?Vehicle $vehicle = null, ?string $mechanicKey = null, ?array $parts = null): WorkOrder
     {
         $vehicle ??= $this->vehicles[mt_rand(0, count($this->vehicles) - 1)];
-        $mechanic = $this->mechanics[$mechanicKey ?? ['andi', 'budi', 'rudi', 'joko'][$i % 4]];
+        $mechanic = $this->mechanics[$mechanicKey ?? ['bayu', 'khoiril', 'rudi', 'joko'][$i % 4]];
         $mechanicUser = $mechanic->user;
         [$complaint, $notes] = $this->complaintFor($vehicle);
 
@@ -272,15 +276,45 @@ class DemoSeeder extends Seeder
             $isCar = $vehicle->type === VehicleType::Mobil;
             $fees = $isCar ? [150_000, 200_000, 250_000] : [50_000, 75_000, 100_000, 125_000];
 
-            $this->payments->pay(
-                $order,
-                $fees[mt_rand(0, count($fees) - 1)],
-                mt_rand(1, 10) <= 7 ? PaymentMethod::Tunai : PaymentMethod::NonTunai,
-                $this->kasir,
-            );
+            $fee = $fees[mt_rand(0, count($fees) - 1)];
+
+            if (mt_rand(1, 10) <= 7) {
+                $this->payments->pay($order, $fee, PaymentMethod::Tunai, $this->kasir);
+            } else {
+                $this->seedGatewayPayment($order, $fee);
+            }
         }
 
         return $order;
+    }
+
+    /**
+     * Riwayat non-tunai: dibuat seolah sudah dikonfirmasi lunas oleh Midtrans
+     * (data contoh, tanpa memanggil Midtrans), lalu dicatat lewat PaymentService.
+     */
+    protected function seedGatewayPayment(WorkOrder $order, int $fee): void
+    {
+        $sparepartTotal = (int) $order->items()->sum('subtotal');
+        $channels = [GatewayChannel::Qris, GatewayChannel::Qris, GatewayChannel::Bca, GatewayChannel::Bni, GatewayChannel::Bri];
+
+        $charge = GatewayCharge::create([
+            'work_order_id' => $order->getKey(),
+            'order_id' => $order->number.'-'.Str::upper(Str::random(5)),
+            'channel' => $channels[mt_rand(0, count($channels) - 1)],
+            'sparepart_total' => $sparepartTotal,
+            'service_fee' => $fee,
+            'gross_amount' => $sparepartTotal + $fee,
+            'status' => GatewayStatus::Pending,
+            'created_by' => $this->kasir->getKey(),
+        ]);
+
+        $payment = $this->payments->recordGatewayPayment($charge, Carbon::now());
+
+        $charge->update([
+            'status' => GatewayStatus::Settlement,
+            'settled_at' => Carbon::now(),
+            'payment_id' => $payment->getKey(),
+        ]);
     }
 
     /**
@@ -360,35 +394,35 @@ class DemoSeeder extends Seeder
         $base = $realNow->copy()->subMinutes(300);
         $byPlate = collect($this->vehicles)->keyBy('plate_number');
 
-        // A: sudah dibayar hari ini (Andi)
-        $this->fullService(100, $base->copy(), pay: true, vehicle: $byPlate['B 5521 PQR'], mechanicKey: 'andi', parts: [['SP-003', 1], ['SP-005', 1]]);
+        // A: sudah dibayar hari ini (Bayu)
+        $this->fullService(100, $base->copy(), pay: true, vehicle: $byPlate['B 5521 PQR'], mechanicKey: 'bayu', parts: [['SP-003', 1], ['SP-005', 1]]);
 
-        // B: Selesai, menunggu Kasir (Budi)
-        $this->fullService(101, $base->copy()->addMinutes(5), pay: false, vehicle: $byPlate['B 7710 ABC'], mechanicKey: 'budi', parts: [['SP-009', 1], ['SP-013', 1]]);
+        // B: Selesai, menunggu Kasir (Khoiril)
+        $this->fullService(101, $base->copy()->addMinutes(5), pay: false, vehicle: $byPlate['B 7710 ABC'], mechanicKey: 'khoiril', parts: [['SP-009', 1], ['SP-013', 1]]);
 
-        // C: Selesai, menunggu Kasir (Andi, setelah WO A selesai)
-        $this->fullService(102, $base->copy()->addMinutes(160), pay: false, vehicle: $byPlate['B 6630 JKL'], mechanicKey: 'andi', parts: [['SP-012', 2], ['SP-005', 1]]);
+        // C: Selesai, menunggu Kasir (Bayu, setelah WO A selesai)
+        $this->fullService(102, $base->copy()->addMinutes(160), pay: false, vehicle: $byPlate['B 6630 JKL'], mechanicKey: 'bayu', parts: [['SP-012', 2], ['SP-005', 1]]);
 
-        // D: Sedang Dikerjakan (Budi) — pakai 2 kampas rem depan terakhir → stok habis
+        // D: Sedang Dikerjakan (Khoiril) — pakai 2 kampas rem depan terakhir → stok habis
         Carbon::setTestNow($base->copy()->addMinutes(170));
-        $budi = $this->mechanics['budi'];
+        $khoiril = $this->mechanics['khoiril'];
         $order = $this->workOrders->create([
             'customer_id' => $byPlate['B 1234 KZT']->customer_id,
             'vehicle_id' => $byPlate['B 1234 KZT']->getKey(),
-            'mechanic_id' => $budi->getKey(),
+            'mechanic_id' => $khoiril->getKey(),
             'complaint' => 'Rem depan bunyi saat mengerem pelan',
         ], $this->admin);
 
         Carbon::setTestNow($base->copy()->addMinutes(185));
-        $this->workOrders->start($order, $budi->user);
+        $this->workOrders->start($order, $khoiril->user);
 
         Carbon::setTestNow($base->copy()->addMinutes(200));
         try {
-            $this->stock->recordUsage($order, $this->parts['SP-007']->getKey(), 2, $budi->user);
+            $this->stock->recordUsage($order, $this->parts['SP-007']->getKey(), 2, $khoiril->user);
         } catch (BusinessRuleException) {
             //
         }
-        $this->workOrders->updateNotes($order, $budi->user, 'Bongkar rem depan, ganti kampas.');
+        $this->workOrders->updateNotes($order, $khoiril->user, 'Bongkar rem depan, ganti kampas.');
 
         // E: Baru, belum dikerjakan (Rudi)
         Carbon::setTestNow($base->copy()->addMinutes(240));

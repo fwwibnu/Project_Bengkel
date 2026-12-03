@@ -45,6 +45,11 @@ class UserResource extends Resource
                         ->required()
                         ->maxLength(100),
 
+                    Forms\Components\TextInput::make('nickname')
+                        ->label('Nama panggilan')
+                        ->helperText('Dipakai untuk sapaan di Dashboard. Kosongkan untuk memakai kata pertama nama lengkap.')
+                        ->maxLength(50),
+
                     Forms\Components\TextInput::make('username')
                         ->label('Username')
                         ->required()

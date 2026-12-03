@@ -133,8 +133,9 @@
             @endphp
 
             <div class="flex items-center justify-between gap-3">
-                <p class="text-sm text-gray-600">Halo, <span class="font-semibold text-gray-950">{{ $mechanic->name }}</span></p>
-                <span class="flex items-center gap-2 text-sm text-gray-600">
+                {{-- Sapaan pakai nama panggilan akun supaya tidak memakan tempat di HP --}}
+                <p class="min-w-0 truncate text-sm text-gray-600">Halo, <span class="font-semibold text-gray-950">{{ $mechanic->user?->greetingName() ?? $mechanic->name }}</span></p>
+                <span class="flex shrink-0 items-center gap-2 text-sm text-gray-600">
                     Status kamu
                     <x-filament::badge :color="$mechanic->status->getColor()">{{ $mechanic->status->getLabel() }}</x-filament::badge>
                 </span>
@@ -146,9 +147,10 @@
             @forelse ($active as $order)
                 <button type="button" wire:click="open({{ $order->id }})"
                         class="bk-card block w-full space-y-2 p-4 text-left transition hover:ring-primary-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs text-gray-500">{{ $order->number }} · {{ $fmt::tanggal($order->created_at) }}</span>
-                        <x-filament::badge :color="$order->status->getColor()">{{ $order->status->getLabel() }}</x-filament::badge>
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="min-w-0 text-xs text-gray-500">{{ $order->number }} · {{ $fmt::tanggal($order->created_at) }}</span>
+                        {{-- shrink-0: label status tidak terpotong di layar HP --}}
+                        <x-filament::badge class="shrink-0" :color="$order->status->getColor()">{{ $order->status->getLabel() }}</x-filament::badge>
                     </div>
                     <p class="text-lg font-bold text-gray-950">
                         {{ $order->vehicle?->plate_number }}

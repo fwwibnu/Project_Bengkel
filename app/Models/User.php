@@ -23,6 +23,7 @@ class User extends Authenticatable implements FilamentUser, HasName
      */
     protected $fillable = [
         'name',
+        'nickname',
         'username',
         'email',
         'password',
@@ -97,5 +98,13 @@ class User extends Authenticatable implements FilamentUser, HasName
     public function isPemilik(): bool
     {
         return $this->role === Role::Pemilik;
+    }
+
+    /** Nama untuk sapaan: nama panggilan, atau kata pertama nama lengkap kalau kosong. */
+    public function greetingName(): string
+    {
+        $nickname = trim((string) $this->nickname);
+
+        return $nickname !== '' ? $nickname : (string) str($this->name)->trim()->before(' ');
     }
 }

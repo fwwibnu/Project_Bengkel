@@ -16,13 +16,13 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         $akun = [
-            ['name' => 'Rina Astuti',  'username' => 'admin',   'email' => 'admin@bengkel.test',    'role' => Role::Admin],
-            ['name' => 'Hadi Kusuma',  'username' => 'pemilik', 'email' => 'pemilik@bengkel.test',  'role' => Role::Pemilik],
-            ['name' => 'Maya Fitri',   'username' => 'kasir',   'email' => 'kasir@bengkel.test',    'role' => Role::Kasir],
-            ['name' => 'Andi Pratama', 'username' => 'andi',    'email' => 'mekanik1@bengkel.test', 'role' => Role::Mekanik],
-            ['name' => 'Budi Santoso', 'username' => 'budi',    'email' => 'mekanik2@bengkel.test', 'role' => Role::Mekanik],
-            ['name' => 'Rudi Hartono', 'username' => 'rudi',    'email' => 'mekanik3@bengkel.test', 'role' => Role::Mekanik],
-            ['name' => 'Joko Susilo',  'username' => 'joko',    'email' => 'mekanik4@bengkel.test', 'role' => Role::Mekanik],
+            ['name' => 'Muhamad Ibnul Fida',        'nickname' => 'Ibnu', 'username' => 'admin',   'email' => 'admin@bengkel.test',    'role' => Role::Admin],
+            ['name' => 'M. Al Ghifari',             'nickname' => 'Al Ghifari', 'username' => 'pemilik', 'email' => 'pemilik@bengkel.test',  'role' => Role::Pemilik],
+            ['name' => 'Nur Inayah Yusrizal',       'nickname' => 'Nur Inayah', 'username' => 'kasir',   'email' => 'kasir@bengkel.test',    'role' => Role::Kasir],
+            ['name' => 'Bayu Sardo Situmorang',     'nickname' => 'Bayu', 'username' => 'bayu',    'email' => 'mekanik1@bengkel.test', 'role' => Role::Mekanik],
+            ['name' => 'Khoiril Chandra Kurniawan', 'nickname' => 'Khoiril', 'username' => 'khoiril', 'email' => 'mekanik2@bengkel.test', 'role' => Role::Mekanik],
+            ['name' => 'Rudi Hartono',              'nickname' => null, 'username' => 'rudi',    'email' => 'mekanik3@bengkel.test', 'role' => Role::Mekanik],
+            ['name' => 'Joko Susilo',               'nickname' => null, 'username' => 'joko',    'email' => 'mekanik4@bengkel.test', 'role' => Role::Mekanik],
         ];
 
         foreach ($akun as $data) {
@@ -30,6 +30,7 @@ class UserSeeder extends Seeder
                 ['username' => $data['username']],
                 [
                     'name' => $data['name'],
+                    'nickname' => $data['nickname'],
                     'email' => $data['email'],
                     'role' => $data['role'],
                     'password' => 'password', // di-hash otomatis lewat cast di model User
